@@ -1020,6 +1020,12 @@ registerTool('karea_recap', 'Return a summary of recent activity (tasks created,
     data.upcoming.forEach((t: any) => sections.push(`  ${t.title}${updateSuffix(t.id)}`))
   }
 
+  // KA1262: parked (backlog) tasks coming back within a week.
+  if ((data as any).parkedDueBack?.length) {
+    sections.push(`\nPARKED, DUE BACK THIS WEEK (${(data as any).parkedDueBack.length}):`)
+    ;(data as any).parkedDueBack.forEach((t: any) => sections.push(`  ${t.displayId ? t.displayId + ' ' : ''}${t.title} (back ${String(t.revisitAt ?? '').slice(0, 10)})`))
+  }
+
   if (data.updated?.length) {
     sections.push('\nUPDATED (only change in window):')
     data.updated.forEach((t: any) => sections.push(`  ${t.displayId ? t.displayId + ' ' : ''}${t.title}${parentSuffix(t)}${updateSuffix(t.id)}`))
