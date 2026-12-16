@@ -252,7 +252,7 @@ Reads go through `karea_read`; changes through `karea_projects_write`; deletes t
 
 | Action | Use for |
 |---|---|
-| `karea_recap` | Recent activity summary over a time window (`hours`, default 24). Returns sections: DONE, QUICK TASKS, IN PROGRESS, BLOCKED, DUE TODAY, OPEN QUESTIONS. |
+| `karea_recap` | Recent activity summary over a time window (`hours`, default 24). Returns sections: DONE, QUICK TASKS, IN PROGRESS, IN REVIEW, BLOCKED, DUE TODAY, PARKED, DUE BACK THIS WEEK (backlog tasks set to come back within 7 days), UPDATED, OPEN QUESTIONS. |
 | `karea_ask` | Natural-language request routed through Karea's AI (the same engine the in-app chat uses). It can do most of what the actions above do, meetings, reminders and sticky notes included, and always asks before sharing a project. It counts against the user's monthly AI allowance, so prefer the direct actions when you know what to call. |
 
 ## Referencing other items in notes and descriptions
