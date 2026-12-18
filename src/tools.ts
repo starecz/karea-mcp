@@ -1984,6 +1984,8 @@ registerTool('karea_mark_reminder_done', 'Fulfill a reminder: closes both the re
 
 // Shared renderer so list and view agree on how a meeting reads.
 // KA1068: in the user's zone, like "Ends:" below. It was UTC, so a 14:15 meeting read 12:15.
+const MEETING_TYPE: Record<string, string> = { teams: 'Microsoft Teams', zoom: 'Zoom', meet: 'Google Meet', other: 'Video call', none: 'In person / no join link' }
+
 function meetingLine(m: any, tz: string): string {
   const d = m.startAt ? new Date(m.startAt) : null
   const when = d && !Number.isNaN(d.getTime())
@@ -2025,6 +2027,8 @@ registerTool('karea_view_meeting', 'Return one meeting in full: time, location, 
   const m = data.meeting || data
   const parts = [meetingLine(m, await karea.getUserTimezone())]
   if (m.endAt) parts.push(`Ends: ${await whenLocal(m.endAt)}`)
+  if (m.meetingUrl) parts.push(`Join link: ${m.meetingUrl}`)
+  parts.push(`Meeting type: ${MEETING_TYPE[m.meetingUrl ? m.meetingProvider || 'other' : 'none'] ?? 'Video call'}`)
   if (m.description) parts.push(`\nDescription:\n${m.description}`)
   const attendees = Array.isArray(m.attendees) ? m.attendees : []
   if (attendees.length) {
@@ -2058,7 +2062,8 @@ registerTool('karea_create_meeting', 'Create a meeting. startAt and endAt are RE
   startAt: z.string().describe('ISO datetime the meeting starts, e.g. "2026-09-15T10:00:00Z".'),
   endAt: z.string().describe('ISO datetime the meeting ends. Must be after startAt.'),
   description: z.string().optional().describe('What the meeting is about.'),
-  location: z.string().optional().describe('Room, address, or call link.'),
+  location: z.string().optional().describe('Room or address. A link to join a call goes in meetingUrl, not here.'),
+  meetingUrl: z.string().optional().describe('The link to join the call. The meeting type (Microsoft Teams, Zoom, Google Meet, or other video call) is set from it: a teams.microsoft.com link makes a Microsoft Teams meeting.'),
   projectId: z.string().optional().describe('Project name or ID to file this meeting under (optional).'),
   notes: z.string().optional().describe('Prep notes (markdown): agenda, talking points, things to raise.'),
   attendees: z.array(z.object({
@@ -2074,6 +2079,7 @@ registerTool('karea_create_meeting', 'Create a meeting. startAt and endAt are RE
     endAt: params.endAt,
     description: params.description,
     location: params.location,
+    meetingUrl: params.meetingUrl,
     projectId: pid ?? null,
     notes: params.notes,
     attendees: params.attendees,
@@ -2090,6 +2096,7 @@ registerTool('karea_edit_meeting', 'Update a meeting. Only the fields you pass c
   endAt: z.string().optional().describe('New ISO end datetime.'),
   description: z.string().optional().describe('New description.'),
   location: z.string().optional().describe('New location.'),
+  meetingUrl: z.string().nullable().optional().describe('New link to join the call; null or "" removes it. The meeting type (Microsoft Teams, Zoom, Google Meet, other) follows from the link.'),
   projectId: z.string().optional().describe('Move the meeting under this project (name or ID).'),
   notes: z.string().optional().describe('Replace the prep notes (markdown).'),
   transcript: z.string().optional().describe('Paste the meeting transcript.'),
@@ -2101,6 +2108,7 @@ registerTool('karea_edit_meeting', 'Update a meeting. Only the fields you pass c
   if (params.endAt !== undefined) payload.endAt = params.endAt
   if (params.description !== undefined) payload.description = params.description
   if (params.location !== undefined) payload.location = params.location
+  if (params.meetingUrl !== undefined) payload.meetingUrl = params.meetingUrl === '' ? null : params.meetingUrl
   if (pid !== undefined) payload.projectId = pid
   if (params.notes !== undefined) payload.notes = params.notes
   if (params.transcript !== undefined) payload.transcript = params.transcript
