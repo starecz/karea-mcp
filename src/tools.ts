@@ -2028,7 +2028,7 @@ registerTool('karea_view_meeting', 'Return one meeting in full: time, location, 
   const parts = [meetingLine(m, await karea.getUserTimezone())]
   if (m.endAt) parts.push(`Ends: ${await whenLocal(m.endAt)}`)
   if (m.meetingUrl) parts.push(`Join link: ${m.meetingUrl}`)
-  parts.push(`Meeting type: ${MEETING_TYPE[m.meetingUrl ? m.meetingProvider || 'other' : 'none'] ?? 'Video call'}`)
+  parts.push(`Meeting type: ${MEETING_TYPE[m.meetingUrl ? m.meetingProvider || 'other' : m.meetingProvider || 'none'] ?? 'Video call'}`)
   if (m.description) parts.push(`\nDescription:\n${m.description}`)
   const attendees = Array.isArray(m.attendees) ? m.attendees : []
   if (attendees.length) {
