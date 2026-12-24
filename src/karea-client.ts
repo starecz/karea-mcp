@@ -174,6 +174,7 @@ function matchProject(projects: any[], wanted: string): any[] {
     (p) => p.id === wanted,
     (p) => name(p) === w,
     (p) => typeof p.prefix === 'string' && p.prefix.toLowerCase() === w,
+    (p) => (p.formerPrefixes || []).some((f: any) => String(f?.prefix || '').toLowerCase() === w),
     (p) => name(p).split('/').map((s) => s.trim()).includes(w),
     (p) => name(p).includes(w),
   ]

@@ -333,7 +333,17 @@ Context tracks the **full history** of a task -- what was tried, decided, discov
 - After trying and abandoning an approach -> read + append to `Attempted` so the next session doesn't retry it.
 - **Titles name the topic, never a date.** Use `Plan`, `Findings`, `Decisions`, `Progress`, `Gotchas`, `Attempted`, `Loose ends`, `Scope`. Dates go inside the entry (a `### 2026-10-21` header or a dated bullet), not in the title. Before writing, look at the existing titles (`karea_get_context`) and append to the matching entry instead of creating a sibling like `Decisions 2026-10-21 follow-up`. Split only when an entry gets too big or mixes clearly different audiences, with topic sub-names (`Tech decisions`, `Business decisions`). Dated titles only when the user asks or the content is a true log (e.g. per release). `karea_set_context` warns when a new title looks like an existing one: merge into that entry.
 - **Read first with `karea_get_context`, refine, write back.** Do NOT overwrite an entry with the current status -- that erases the reasoning that got you here. Same title = same entry, but its content grows as the task evolves.
-- Notes, markdown, and description are still used when the user asks for them or the content is human-facing -- but Context gets updated **as well**, always.
+- Notes have their own upkeep (next section). Markdown and description are used when the user asks for them or the content is human-facing -- but Context gets updated **as well**, always.
+
+## Note upkeep -- keep the user informed, automatically
+
+Notes are what the **user** reads to follow a task without opening the chat, so they are kept current **alongside** Context, not instead of it. Context is written for the next AI session; a note is written for a person.
+
+- Add a note with `karea_add_note` when something changed that the user would want to see on the task: a piece of work is finished or handed off, a result or root cause is confirmed, a decision changes the outcome, the task is blocked or waits on someone, or the status moves to `review` or `blocked`.
+- Keep it to 2 to 4 lines, like a changelog entry: what changed for the user, what was checked, what is left or not checked. No file lists, no step-by-step story; that belongs in Context.
+- **Only when there is something new.** No note for routine steps, for a turn that changed nothing, or to repeat the previous note. Read the latest notes first (`karea_list_notes`).
+- If a note you wrote is wrong or out of date, correct it with `karea_edit_note` instead of adding a second one that contradicts it. Never edit a note someone else wrote; answer it with `replyTo`.
+- Before you end a turn that moved the task forward, check both: is Context current, and does the user need a note?
 
 ## Tags -- use existing only
 
@@ -349,7 +359,7 @@ Context tracks the **full history** of a task -- what was tried, decided, discov
 2. **Confirm destructive actions.** `karea_delete_task`, `karea_delete_project`, `karea_delete_category` and `karea_delete_meeting` all require `confirm: true`. Ask the user for authorization before passing it, and say what will go with it: deleting a **project** takes its tasks, categories, notes and history; deleting a **category** takes **every task inside it** (the schema cascades `Task.category`), which is rarely what someone picturing "remove this label" expects -- move the tasks with `karea_edit_task` first if they should survive. Deleting a **meeting** is the exception: linked tasks and questions outlive it, only the links go.
 3. **Markdown is your scratchpad.** When the user asks you to investigate a bug tied to a task, dump your findings with `karea_set_markdown`. Always read first with `karea_get_markdown` to avoid overwriting existing content.
 4. **Don't invent tasks.** If the user asks about a task that doesn't resolve, say so -- don't guess at a best-match title.
-5. **Notes vs Context vs Markdown -- three different things.** `karea_add_note` = a short, **human-readable** update the user reads (markdown supported). `karea_set_context` = titled entries of **AI working memory** that persist across sessions (Plan, Findings, Decisions, Gotchas) -- your default save target; keep it current proactively (see "Context discipline" above). `karea_set_markdown` = the long-form documentation/knowledge base. Human update -> note; your own cross-session memory -> context (always); long-form docs -> markdown.
+5. **Notes vs Context vs Markdown -- three different things.** `karea_add_note` = a short, **human-readable** update the user reads (markdown supported); keep these current too (see "Note upkeep" above). `karea_set_context` = titled entries of **AI working memory** that persist across sessions (Plan, Findings, Decisions, Gotchas) -- your default save target; keep it current proactively (see "Context discipline" above). `karea_set_markdown` = the long-form documentation/knowledge base. Human update -> note; your own cross-session memory -> context (always); long-form docs -> markdown.
 6. **Questions for blockers, only with a yes.** Use `karea_create_question` when the user asks for an open question. If you think one is needed, quote its exact text in chat and ask first; create it only after they agree. Never create one on your own initiative. Before creating it, ask which meeting to put it on (unless they named one) and which project (unless it is clear); never guess either.
 
 ## Example flows

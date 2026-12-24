@@ -842,6 +842,7 @@ registerTool('karea_view_tasks', 'Return details for MANY tasks in one response.
             } catch { /* a missing doc is not an error */ }
           }
         } catch { /* keep the original block */ }
+        block += `\n\n${recordFooter('task', { id: taskId, displayId: result.displayId }).join('\n')}`
       }
       return `### ${id}\n${block}`
     } catch (err: any) {
